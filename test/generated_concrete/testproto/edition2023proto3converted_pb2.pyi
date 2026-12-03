@@ -77,7 +77,7 @@ class Edition2023Proto3ConvertedTest(_message.Message):
             self,
             *,
             nested_scalar: _builtins.str = ...,
-            nested_message: Global___Edition2023Proto3ConvertedSubMessage = ...,
+            nested_message: Global___Edition2023Proto3ConvertedSubMessage | None = ...,
         ) -> None: ...
         _HasFieldArgType: _TypeAlias = _typing.Literal["nested_message", b"nested_message"]  # noqa: Y015
         def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
@@ -113,14 +113,14 @@ class Edition2023Proto3ConvertedTest(_message.Message):
         self,
         *,
         scalar: _builtins.str = ...,
-        message_field: Global___Edition2023Proto3ConvertedSubMessage = ...,
-        repeated_scalar: _abc.Iterable[_builtins.str] = ...,
-        repeated_message: _abc.Iterable[Global___Edition2023Proto3ConvertedSubMessage] = ...,
-        map_field: _abc.Mapping[_builtins.str, _builtins.str] = ...,
+        message_field: Global___Edition2023Proto3ConvertedSubMessage | None = ...,
+        repeated_scalar: _abc.Iterable[_builtins.str] | None = ...,
+        repeated_message: _abc.Iterable[Global___Edition2023Proto3ConvertedSubMessage] | None = ...,
+        map_field: _abc.Mapping[_builtins.str, _builtins.str] | None = ...,
         oneof_scalar: _builtins.str = ...,
-        oneof_message: Global___Edition2023Proto3ConvertedSubMessage = ...,
+        oneof_message: Global___Edition2023Proto3ConvertedSubMessage | None = ...,
         optional_scalar: _builtins.int | None = ...,
-        nested: Global___Edition2023Proto3ConvertedTest.Nested = ...,
+        nested: Global___Edition2023Proto3ConvertedTest.Nested | None = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _typing.Literal["a_oneof", b"a_oneof", "message_field", b"message_field", "nested", b"nested", "oneof_message", b"oneof_message", "oneof_scalar", b"oneof_scalar", "optional_scalar", b"optional_scalar"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
