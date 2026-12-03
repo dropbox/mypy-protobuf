@@ -1,0 +1,30 @@
+// A proto3 file converted to editions with proto3 semantics preserved: the
+// file-level IMPLICIT override is the documented proto3 equivalent, and the
+// proto3 `optional` field becomes an EXPLICIT override.
+edition = "2023";
+
+package test;
+
+option features.field_presence = IMPLICIT;
+
+message Edition2023Proto3ConvertedSubMessage {
+  string thing = 1;
+}
+
+message Edition2023Proto3ConvertedTest {
+  string scalar = 1;
+  Edition2023Proto3ConvertedSubMessage message_field = 2;
+  repeated string repeated_scalar = 3;
+  repeated Edition2023Proto3ConvertedSubMessage repeated_message = 4;
+  map<string, string> map_field = 5;
+  oneof a_oneof {
+    string oneof_scalar = 6;
+    Edition2023Proto3ConvertedSubMessage oneof_message = 7;
+  }
+  int32 optional_scalar = 8 [features.field_presence = EXPLICIT];
+  message Nested {
+    string nested_scalar = 1;
+    Edition2023Proto3ConvertedSubMessage nested_message = 2;
+  }
+  Nested nested = 9;
+}
