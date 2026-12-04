@@ -18,9 +18,9 @@ authors = [
 maintainers = [
   {name = "Aidan Jensen", email = "aidandj@gmail.com"}
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 dependencies = [
-    "protobuf>=4.25.3",
+    "protobuf>=6.32.1",
     "types-protobuf>=4.24",
 ]
 dynamic = [

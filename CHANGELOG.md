@@ -1,3 +1,8 @@
+## Unreleased
+
+- Bump minimum protobuf to 6.32.1 to match the runtime version check in the generated `extensions_pb2.py` (#731)
+- Bump minimum Python to 3.9 (required by protobuf 6.32.1)
+
 ## 5.1.0
 
 - On fields without presence and non-oneofs, override typing for Has/ClearField and WhichOneof

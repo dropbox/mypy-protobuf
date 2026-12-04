@@ -10,7 +10,17 @@ These tests can be set up and run by the run_test.sh script
 
 import glob
 import os
-from typing import Any, Generator, NewType, Protocol, Tuple, Type, Union
+from typing import (
+    Any,
+    Generator,
+    Iterable,
+    Mapping,
+    NewType,
+    Protocol,
+    Tuple,
+    Type,
+    Union,
+)
 
 import pytest
 import testproto.test_pb2 as test_pb2
@@ -68,10 +78,10 @@ def _is_summary(line: str) -> bool:
 
 def test_generate_mypy_matches() -> None:
     proto_files = glob.glob("proto/**/*.proto", recursive=True)
-    assert len(proto_files) == 24  # Just a sanity check that all the files show up
+    assert len(proto_files) == 26  # Just a sanity check that all the files show up
 
     pyi_files = glob.glob("test/generated/**/*.pyi", recursive=True)
-    assert len(pyi_files) == 27  # Should be higher - because grpc files generate extra pyis
+    assert len(pyi_files) == 29  # Should be higher - because grpc files generate extra pyis
 
     failure_check_results = []
     for fn in proto_files:
@@ -531,9 +541,9 @@ def test_editions_2024() -> None:
 
     submsg = Editions2024SubMessage(thing="example")
 
-    # Check type of parameters of class constructor
+    # mypy excludes __init__ from protocol checks, so match the class as a callable
     class Editions2024TestProto(Protocol):
-        def __init__(
+        def __call__(
             self,
             *,
             legacy: Union[str, None] = ...,
@@ -541,10 +551,10 @@ def test_editions_2024() -> None:
             message_field: Union[Editions2024SubMessage, None] = ...,
             implicit_singular: str = ...,
             default_singular: Union[str, None] = ...,
-        ) -> None: ...
+        ) -> Editions2024Test: ...
 
-    # Type checker verifies the class matches
-    _: type[Editions2024TestProto] = Editions2024Test
+    _: Editions2024TestProto = Editions2024Test
+    Editions2024Test(implicit_singular=None)  # type: ignore[arg-type]
 
     testmsg = Editions2024Test(
         legacy="legacy value",
@@ -577,10 +587,9 @@ def test_editions_2024_impl_field_pre() -> None:
 
     submsg = Editions2024ImplicitFieldPresenceSubMessage(thing="example")
 
-    # Check type of parameters of class constructor
+    # mypy excludes __init__ from protocol checks, so match the class as a callable
     class Editions2024TestProto(Protocol):
-
-        def __init__(
+        def __call__(
             self,
             *,
             legacy: Union[str, None] = ...,
@@ -588,10 +597,11 @@ def test_editions_2024_impl_field_pre() -> None:
             message_field: Union[Editions2024ImplicitFieldPresenceSubMessage, None] = ...,
             implicit_singular: str = ...,
             default_singular: str = ...,
-        ) -> None: ...
+        ) -> Editions2024ImplicitFieldPresenceTest: ...
 
-    # Type checker verifies the class matches
-    _: type[Editions2024TestProto] = Editions2024ImplicitFieldPresenceTest
+    _: Editions2024TestProto = Editions2024ImplicitFieldPresenceTest
+    Editions2024ImplicitFieldPresenceTest(implicit_singular=None)  # type: ignore[arg-type]
+    Editions2024ImplicitFieldPresenceTest(default_singular=None)  # type: ignore[arg-type]
 
     testmsg = Editions2024ImplicitFieldPresenceTest(
         legacy="legacy value",
@@ -612,7 +622,106 @@ def test_editions_2024_impl_field_pre() -> None:
 
     with pytest.raises(ValueError):
         testmsg.HasField("default_singular")  # type: ignore # implicit because of file option
+    with pytest.raises(ValueError):
         testmsg.HasField("implicit_singular")  # type: ignore
+
+
+def test_editions_2023_proto3_converted() -> None:
+    from testproto.edition2023proto3converted_pb2 import (
+        Edition2023Proto3ConvertedSubMessage,
+        Edition2023Proto3ConvertedTest,
+    )
+
+    # IMPLICIT presence only applies to singular scalars; every other field keeps its proto3 constructor type
+    class Proto3Constructor(Protocol):
+        def __call__(
+            self,
+            *,
+            scalar: str = ...,
+            message_field: Union[Edition2023Proto3ConvertedSubMessage, None] = ...,
+            repeated_scalar: Union[Iterable[str], None] = ...,
+            repeated_message: Union[Iterable[Edition2023Proto3ConvertedSubMessage], None] = ...,
+            map_field: Union[Mapping[str, str], None] = ...,
+            oneof_scalar: str = ...,
+            oneof_message: Union[Edition2023Proto3ConvertedSubMessage, None] = ...,
+            optional_scalar: Union[int, None] = ...,
+            nested: Union[Edition2023Proto3ConvertedTest.Nested, None] = ...,
+        ) -> Edition2023Proto3ConvertedTest: ...
+
+    class NestedConstructor(Protocol):
+        def __call__(
+            self,
+            *,
+            nested_scalar: str = ...,
+            nested_message: Union[Edition2023Proto3ConvertedSubMessage, None] = ...,
+        ) -> Edition2023Proto3ConvertedTest.Nested: ...
+
+    _: Tuple[Proto3Constructor, NestedConstructor] = (Edition2023Proto3ConvertedTest, Edition2023Proto3ConvertedTest.Nested)
+    Edition2023Proto3ConvertedTest(scalar=None)  # type: ignore[arg-type]
+    Edition2023Proto3ConvertedTest.Nested(nested_scalar=None)  # type: ignore[arg-type]
+
+    testmsg = Edition2023Proto3ConvertedTest(
+        message_field=None,
+        repeated_scalar=None,
+        repeated_message=None,
+        map_field=None,
+        oneof_message=None,
+        optional_scalar=None,
+        nested=Edition2023Proto3ConvertedTest.Nested(nested_message=None),
+    )
+    assert not testmsg.HasField("message_field")
+    assert not testmsg.HasField("oneof_message")
+    assert not testmsg.HasField("optional_scalar")
+    assert not testmsg.nested.HasField("nested_message")
+    assert list(testmsg.repeated_scalar) == []
+    assert list(testmsg.repeated_message) == []
+    assert dict(testmsg.map_field) == {}
+
+    with pytest.raises(ValueError):
+        testmsg.HasField("scalar")  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        testmsg.nested.HasField("nested_scalar")  # type: ignore[arg-type]
+
+
+def test_editions_2023_proto2_converted() -> None:
+    from testproto.edition2023proto2converted_pb2 import (
+        Edition2023Proto2ConvertedSubMessage,
+        Edition2023Proto2ConvertedTest,
+    )
+
+    class Proto2Constructor(Protocol):
+        def __call__(
+            self,
+            *,
+            scalar: Union[str, None] = ...,
+            required_scalar: Union[str, None] = ...,
+            message_field: Union[Edition2023Proto2ConvertedSubMessage, None] = ...,
+            repeated_scalar: Union[Iterable[str], None] = ...,
+            repeated_message: Union[Iterable[Edition2023Proto2ConvertedSubMessage], None] = ...,
+            map_field: Union[Mapping[str, str], None] = ...,
+            group: Union[Edition2023Proto2ConvertedTest.Group, None] = ...,
+        ) -> Edition2023Proto2ConvertedTest: ...
+
+    _: Proto2Constructor = Edition2023Proto2ConvertedTest
+
+    testmsg = Edition2023Proto2ConvertedTest(
+        scalar="",
+        required_scalar="",
+        message_field=Edition2023Proto2ConvertedSubMessage(),
+        group=Edition2023Proto2ConvertedTest.Group(),
+    )
+    assert testmsg.HasField("scalar")
+    assert testmsg.HasField("required_scalar")
+    assert testmsg.HasField("message_field")
+    assert testmsg.HasField("group")
+
+    # Repeated and map fields have no presence, even when the resolved feature is EXPLICIT
+    with pytest.raises(ValueError):
+        testmsg.HasField("repeated_scalar")  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        testmsg.HasField("repeated_message")  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        testmsg.HasField("map_field")  # type: ignore[arg-type]
 
 
 def test_has_field_and_clear_field_type_aliases_exist() -> None:

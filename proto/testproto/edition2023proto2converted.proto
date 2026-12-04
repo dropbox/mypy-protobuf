@@ -1,0 +1,23 @@
+// A proto2 file converted to editions with proto2 semantics preserved: edition
+// 2023 defaults to explicit presence, `required` becomes LEGACY_REQUIRED, and a
+// group becomes a DELIMITED message field.
+edition = "2023";
+
+package test;
+
+message Edition2023Proto2ConvertedSubMessage {
+  string thing = 1;
+}
+
+message Edition2023Proto2ConvertedTest {
+  string scalar = 1;
+  string required_scalar = 2 [features.field_presence = LEGACY_REQUIRED];
+  Edition2023Proto2ConvertedSubMessage message_field = 3;
+  repeated string repeated_scalar = 4 [features.repeated_field_encoding = EXPANDED];
+  repeated Edition2023Proto2ConvertedSubMessage repeated_message = 5;
+  map<string, string> map_field = 6;
+  message Group {
+    int32 value = 1;
+  }
+  Group group = 7 [features.message_encoding = DELIMITED];
+}
