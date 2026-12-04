@@ -10,7 +10,17 @@ These tests can be set up and run by the run_test.sh script
 
 import glob
 import os
-from typing import Any, Generator, Iterable, Mapping, NewType, Protocol, Tuple, Type, Union
+from typing import (
+    Any,
+    Generator,
+    Iterable,
+    Mapping,
+    NewType,
+    Protocol,
+    Tuple,
+    Type,
+    Union,
+)
 
 import pytest
 import testproto.test_pb2 as test_pb2
@@ -646,8 +656,7 @@ def test_editions_2023_proto3_converted() -> None:
             nested_message: Union[Edition2023Proto3ConvertedSubMessage, None] = ...,
         ) -> Edition2023Proto3ConvertedTest.Nested: ...
 
-    _: Proto3Constructor = Edition2023Proto3ConvertedTest
-    _n: NestedConstructor = Edition2023Proto3ConvertedTest.Nested
+    _: Tuple[Proto3Constructor, NestedConstructor] = (Edition2023Proto3ConvertedTest, Edition2023Proto3ConvertedTest.Nested)
     Edition2023Proto3ConvertedTest(scalar=None)  # type: ignore[arg-type]
     Edition2023Proto3ConvertedTest.Nested(nested_scalar=None)  # type: ignore[arg-type]
 
